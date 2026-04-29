@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pirates Paradise — Module en construction</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Trade+Winds&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/app.css">
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/cmdk.js" defer></script>
+</head>
+
+<body data-page="construction">
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">PP</div>
+        <div class="brand-text">
+          <div class="eyebrow">Pirates Paradise</div>
+          <h1 id="moduleTitle">Module</h1>
+        </div>
+      </div>
+
+      <div class="search">
+        <div class="searchbox" id="cmdkTrigger">
+          <span style="color:var(--ink-3);">🔎</span>
+          <input type="search" placeholder="Rechercher une page, un outil..." readonly />
+          <span class="kbd">⌘ K</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a class="btn ghost" href="./index.html">🏠 Dashboard</a>
+        <a class="btn primary" href="./admin_todo.html">📋 To-do modules</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <nav class="nav">
+      <a class="nav-link" href="./index.html" data-nav="home">Dashboard</a>
+      <a class="nav-link" href="./ca.html" data-nav="ca">CA</a>
+      <a class="nav-link" href="./frequentation.html" data-nav="frequentation">Fréquentation</a>
+      <a class="nav-link" href="./alerts.html" data-nav="alerts">Alertes</a>
+      <a class="nav-link" href="./ops.html" data-nav="ops">Ops</a>
+      <a class="nav-link" href="./docs.html" data-nav="docs">Docs</a>
+      <a class="nav-link" href="./tools.html" data-nav="tools">Outils</a>
+      <span class="nav-sep"></span>
+      <a class="nav-link" href="./crm.html" data-nav="crm">CRM</a>
+      <a class="nav-link" href="./b2b.html" data-nav="b2b">B2B</a>
+      <a class="nav-link" href="./rh.html" data-nav="rh">RH</a>
+      <a class="nav-link" href="./finance.html" data-nav="finance">Compta</a>
+      <a class="nav-link" href="./com.html" data-nav="com">Com</a>
+      <a class="nav-link" href="./gifts.html" data-nav="gifts">Bons cadeaux</a>
+      <a class="nav-link" href="./settings.html" data-nav="settings">Réglages</a>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="serif" style="font-size:30px;color:var(--pp-navy);" id="pageTitle">Module en construction</h1>
+        <div class="muted" style="margin-top:6px;" id="pageSub">Cette section sera disponible prochainement</div>
+      </div>
+      <div class="row">
+        <span class="tag orange" id="statusTag">Planifié</span>
+      </div>
+    </div>
+
+    <!-- Carte parchemin pirate de présentation -->
+    <div class="card parchment" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <span class="badge">À l'abordage</span>
+          <h2 class="brush" style="font-size:32px;color:var(--pp-navy);margin-top:10px;" id="parchmentTitle">Module en construction</h2>
+          <div class="sub" style="margin-top:10px;font-size:14px;line-height:1.6;" id="parchmentDesc">
+            Ce module fait partie du chantier d'extension de Pirates Paradise OS. La page sera mise en ligne dans une prochaine itération.
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:18px;gap:10px;">
+        <a class="btn navy" href="./admin_todo.html">📋 Voir la roadmap complète</a>
+        <a class="btn ghost" href="./index.html">← Retour au dashboard</a>
+      </div>
+    </div>
+
+    <!-- Grille : ce que ce module proposera + horizon -->
+    <div class="grid two-col" style="margin-bottom:22px;">
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="label orange">Objectif du module</div>
+            <div class="sub">Pourquoi cette page va exister</div>
+          </div>
+        </div>
+        <div id="moduleObjective" style="font-size:14px;line-height:1.6;color:var(--ink-2);">
+          —
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="label">Fonctionnalités prévues</div>
+            <div class="sub">Liste indicative, à raffiner</div>
+          </div>
+        </div>
+        <ul id="moduleFeatures" style="margin:8px 0 0 0;padding-left:20px;font-size:13.5px;line-height:1.7;color:var(--ink-2);">
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Horizon + sources -->
+    <div class="grid two-col" style="margin-bottom:22px;">
+
+      <div class="card">
+        <div class="card-head">
+          <div class="label">Horizon prévu</div>
+        </div>
+        <div class="kpi-value kpi-value-sm" style="color:var(--pp-orange-deep);" id="moduleHorizon">—</div>
+        <div class="muted" style="margin-top:8px;font-size:12.5px;" id="moduleHorizonNote">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="label">Sources de données</div>
+        </div>
+        <div class="row" id="moduleSources" style="margin-top:8px;">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Feedback -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <h2 class="serif" style="font-size:18px;color:var(--pp-navy);">Tu as une attente précise sur ce module ?</h2>
+          <div class="sub">Note ton besoin, ça remonte à la roadmap</div>
+        </div>
+      </div>
+      <textarea
+        class="notes-area"
+        id="feedbackArea"
+        placeholder="Ce que tu aimerais voir dans ce module en priorité..."
+        style="margin-top:0;"
+      ></textarea>
+      <div class="notes-meta">
+        <span id="feedbackStatus">Sauvegarde locale</span>
+        <button class="btn primary" id="saveFeedbackBtn" style="padding:6px 14px;font-size:12px;">Sauvegarder</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  (function () {
+    /* ------------------------------------------------------------------
+       Configuration des modules — une seule source de vérité
+       ------------------------------------------------------------------ */
+    const MODULES = {
+      alerts: {
+        title: "Alertes",
+        sub: "Détection automatique d'anomalies métier",
+        status: "Planifié H3",
+        statusColor: "orange",
+        parchmentTitle: "Le veilleur de quart",
+        parchmentDesc: "Centraliser les alertes critiques et warnings issues du dashboard analytics : baisse CA, anomalie ticket moyen, no-show élevé, note consolidée en chute. Avec routing automatique vers la bonne personne (direction / manager / salle).",
+        objective: "Passer d'une logique de seuils manuels (« CA -7% = alerte ») à une logique statistique (« écart > 2σ par rapport à la même semaine du jour sur 8 semaines »). Pousser les alertes pertinentes au lieu d'attendre que quelqu'un aille les chercher.",
+        features: [
+          "Liste des alertes actives triées par criticité",
+          "Historique 30 jours avec acquittement par utilisateur",
+          "Configuration des seuils par KPI (ou mode auto z-score)",
+          "Routing des alertes par canal (push, email, Slack)",
+          "Mode silence pendant événement (jour férié, fermeture)"
+        ],
+        horizon: "Horizon 3",
+        horizonNote: "2 à 3 mois — dépend de la couche prédictive (n8n + statistiques)",
+        sources: ["Zelty", "Zenchef", "Sunday", "Google", "n8n"]
+      },
+
+      b2b: {
+        title: "B2B / Entreprises",
+        sub: "Pipeline commercial et gestion de comptes",
+        status: "Planifié H2",
+        statusColor: "orange",
+        parchmentTitle: "Le coffre du commerce",
+        parchmentDesc: "Suivre le pipeline B2B de bout en bout : lead, devis, confirmation, CA réalisé. Cohérent avec ta deck prospection Canva et les comptes-clés (CSE, comités d'entreprise, événements corporate).",
+        objective: "Donner à la direction une visibilité instantanée sur les opportunités en cours, les conversions par étape, et le top des comptes-clés. Identifier les blocages (devis sans suite > 14 jours).",
+        features: [
+          "Funnel 5 étapes : lead → qualifié → devis → confirmé → réalisé",
+          "Top 10 comptes par CA YTD avec historique",
+          "Alerte si conversion lead → devis < 50% sur 30 jours",
+          "Bibliothèque de devis types par typologie (anniversaire enfant, séminaire, fin d'année)",
+          "Lien direct avec la deck Canva prospection"
+        ],
+        horizon: "Horizon 2",
+        horizonNote: "3 à 5 jours — Rtable + Zelty + tagging segments",
+        sources: ["Rtable / Airtable", "Zelty", "Canva"]
+      },
+
+      crm: {
+        title: "CRM",
+        sub: "Fidélité et segmentation client",
+        status: "Planifié H3",
+        statusColor: "orange",
+        parchmentTitle: "Le registre de l'équipage",
+        parchmentDesc: "Exploiter les 10 000 membres Hey Pongo pour des KPIs de fidélité : repeat rate, RFM (Récence, Fréquence, Montant), segmentation VIP / réguliers / nouveaux / dormants.",
+        objective: "Identifier les clients à plus forte valeur, automatiser les relances pour les clients dormants, mesurer la performance des campagnes Zenchef. Connecter à Hey Pongo pour le matching.",
+        features: [
+          "Segmentation RFM automatique des 10 000 membres",
+          "Alerte « VIP n'est pas venu depuis X mois »",
+          "Top 100 clients par CA cumulé",
+          "Funnel inscription Hey Pongo → première visite → fidélisation",
+          "Connexion campagnes Zenchef (newsletters loyalty)"
+        ],
+        horizon: "Horizon 3",
+        horizonNote: "5 à 10 jours selon qualité du matching Hey Pongo / Zelty",
+        sources: ["Hey Pongo", "Zelty", "Zenchef CRM", "Rtable"]
+      },
+
+      docs: {
+        title: "Procédures & Docs",
+        sub: "Bibliothèque opérationnelle",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "La bibliothèque du capitaine",
+        parchmentDesc: "Centraliser toutes les procédures opérationnelles : ouverture, service, fermeture, HACCP, gestion crise, fiches de poste. Accessible mobile pour les équipes salle/cuisine/bar.",
+        objective: "Single source of truth pour les procédures, recherchable, versionnée. Réduit le temps d'onboarding et les erreurs en service. Mobile-first car les équipes sont en service, pas devant un écran.",
+        features: [
+          "Recherche full-text Cmd+K dans toutes les procédures",
+          "Checklists interactives ouverture/service/fermeture",
+          "Photos de référence (mise en place, propreté)",
+          "Fiches de poste par rôle",
+          "Versions et historique de modification"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "10 à 15 jours — module conséquent, nécessite saisie initiale du fonds documentaire",
+        sources: ["Saisie manuelle", "Google Drive", "n8n"]
+      },
+
+      finance: {
+        title: "Compta",
+        sub: "Exports comptables et factures",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "Le coffre du trésorier",
+        parchmentDesc: "Exports comptables Zelty automatisés vers le format attendu par Virginie (comptable). Suivi des factures fournisseurs, rapprochements, P&L mensuel.",
+        objective: "Réduire le temps de reporting comptable hebdomadaire (cible -50%) et limiter les allers-retours avec Virginie. Donner à la direction une vue P&L mensuelle en self-service.",
+        features: [
+          "Export ventes mensuel format expert-comptable",
+          "Suivi factures fournisseurs (entrée + statut paiement)",
+          "Rapprochement TPE Sunday / Zelty / banque",
+          "P&L mensuel auto-généré",
+          "Alerte facture > 30 jours sans paiement"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "8 à 12 jours — dépend du format attendu par Virginie",
+        sources: ["Zelty", "Sunday", "Banque (CSV)", "Saisie factures"]
+      },
+
+      gifts: {
+        title: "Bons cadeaux",
+        sub: "Émission, suivi et expiration",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "Les coffres au trésor",
+        parchmentDesc: "Gestion complète du parc de bons cadeaux : émission (papier ou digital), suivi des montants en circulation, expiration, utilisation. Levier saison fin d'année important.",
+        objective: "Avoir en temps réel le montant total des bons cadeaux en circulation (passif comptable), identifier les bons proches d'expiration pour relance, automatiser l'émission digitale.",
+        features: [
+          "Stock de bons en circulation par typologie (montant, expéditeur, date émission)",
+          "Alerte bons expirant sous 30 jours pour relance email",
+          "Émission rapide depuis l'OS (PDF imprimable + envoi email)",
+          "Statistiques saisonnières (pic Noël, fête des mères, anniversaires)",
+          "Export comptable des bons utilisés"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "5 à 8 jours — base de données simple + générateur PDF",
+        sources: ["Zelty", "Saisie OS", "Email transactionnel"]
+      },
+
+      ops: {
+        title: "Ops du jour",
+        sub: "Briefing service, checklists, incidents",
+        status: "Planifié H4 (mobile-first)",
+        statusColor: "orange",
+        parchmentTitle: "Le pont du capitaine",
+        parchmentDesc: "Cœur opérationnel quotidien pour la salle, la cuisine, le bar. PWA installable sur téléphone des équipes, fonctionne offline. C'est le module qui change la vie au quotidien.",
+        objective: "Donner aux équipes deskless un outil simple sur leur téléphone pour suivre les checklists, signaler des incidents, voir le briefing du jour avec les chiffres clés. Réduire les loupés et améliorer la cohérence opérationnelle.",
+        features: [
+          "Briefing service auto-généré chaque matin (chiffres J-1 + couverts attendus)",
+          "Checklists ouverture / mid-service / fermeture avec photo verification HACCP",
+          "Signalement d'incident (casse, retard, client mécontent) → notif manager + Slack",
+          "Annonces du jour (changements menu, promos, événements)",
+          "Compteur de couverts en live"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "15 à 25 jours — PWA avec mode offline + sync différée",
+        sources: ["Zelty (live)", "Zenchef (live)", "Saisie mobile", "n8n"]
+      },
+
+      rh: {
+        title: "RH & Planning",
+        sub: "Équipe, planning, recognition",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "Le rôle d'équipage",
+        parchmentDesc: "Gestion équipe simplifiée : planning hebdo, fiches de poste, recognition basée sur les avis Sunday/Google. Réduire le turnover (industrie à 70%+) avec des leviers d'engagement.",
+        objective: "Faire converger planning + paie (pour le calcul du labor cost dans le dashboard analytics) et créer des leviers d'engagement (MVP du mois, badges) pour réduire le churn équipe.",
+        features: [
+          "Planning hebdomadaire par poste (cuisine, salle, bar, anim)",
+          "Calcul automatique labor cost % vers le dashboard analytics",
+          "MVP du mois basé sur les avis qui mentionnent un nom",
+          "Badges débloquables (1 an, champion d'upsell, sauvetage de service)",
+          "Onboarding fiches de poste pour nouvelle recrue"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "10 à 15 jours — démarrer avec un Google Sheet partagé puis migrer",
+        sources: ["Saisie manuelle", "Sunday (NLP)", "Google (NLP)", "Paie"]
+      },
+
+      com: {
+        title: "Communication",
+        sub: "Calendrier éditorial et programmation",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "Le pavillon de communication",
+        parchmentDesc: "Calendrier éditorial centralisé : Instagram, LinkedIn, newsletter Zenchef, blog SEO. Programmation, suivi des performances par canal, idées en backlog.",
+        objective: "Sortir du flou créatif en ayant un planning visible à 4 semaines, mesurer ce qui marche par canal, capitaliser sur les contenus qui performent (recyclage). Connecter avec ta stratégie LinkedIn personnelle 1 post/semaine.",
+        features: [
+          "Calendrier 4 semaines glissantes Instagram + LinkedIn + Zenchef",
+          "Backlog d'idées avec tags (famille, anniversaire, B2B, kids)",
+          "Performances par post (likes, partages, conversions Zenchef)",
+          "Bibliothèque visuels (photos resto, comic strips Easter, holiday booklet)",
+          "Liens directs vers les canaux"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "5 à 8 jours — peut s'appuyer sur Notion ou Airtable",
+        sources: ["Saisie manuelle", "Instagram API", "LinkedIn", "Zenchef CRM"]
+      },
+
+      tools: {
+        title: "Outils",
+        sub: "Boîte à outils opérationnels",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "L'établi du flibustier",
+        parchmentDesc: "Liens directs vers les outils utilisés au quotidien : Zelty, Zenchef, Sunday, Hey Pongo, Canva, n8n. Plus quelques mini-outils internes (calculatrices, générateurs de devis, etc.).",
+        objective: "Centraliser les accès aux outils tiers et regrouper les mini-outils internes pour qu'ils soient toujours à un clic. Évite de chercher l'URL Zelty admin à chaque fois.",
+        features: [
+          "Raccourcis vers Zelty, Zenchef, Sunday, Hey Pongo, Canva, n8n, Google Drive",
+          "Calculatrice food cost rapide",
+          "Générateur de devis B2B simplifié",
+          "Convertisseur unités (vrac cuisine)",
+          "QR code generator pour menus / promotions"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "3 à 5 jours — page simple à enrichir progressivement",
+        sources: ["Liens externes", "Mini-outils JS"]
+      },
+
+      settings: {
+        title: "Réglages",
+        sub: "Préférences et configuration",
+        status: "Planifié H4",
+        statusColor: "orange",
+        parchmentTitle: "La cabine du capitaine",
+        parchmentDesc: "Configuration globale de l'OS : utilisateurs et rôles, intégrations (Zelty, Zenchef, etc.), seuils d'alertes par défaut, charte de l'établissement (capacité, horaires).",
+        objective: "Centraliser la config plutôt que d'avoir des paramètres en dur dans le code. Permet à la direction de modifier les seuils d'alerte ou les horaires sans toucher au code.",
+        features: [
+          "Gestion utilisateurs et rôles (manager, direction, salle, cuisine, bar)",
+          "Configuration des intégrations API",
+          "Seuils d'alerte par défaut (CA, ticket, no-show, fill rate, note)",
+          "Capacité salle, horaires d'ouverture par jour de la semaine",
+          "Export / import des paramètres"
+        ],
+        horizon: "Horizon 4",
+        horizonNote: "4 à 6 jours — dépend du nombre d'intégrations à gérer",
+        sources: ["Saisie OS", "Netlify Identity (rôles)"]
+      }
+    };
+
+    /* ------------------------------------------------------------------
+       Détection du module à afficher
+       ------------------------------------------------------------------ */
+    const filename = (window.location.pathname.split('/').pop() || '').replace('.html','').toLowerCase();
+    let moduleKey = filename;
+
+    // alias
+    const ALIASES = { compta: 'finance' };
+    if (ALIASES[moduleKey]) moduleKey = ALIASES[moduleKey];
+
+    // Override par querystring ?module=xxx pour preview en dev
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('module') && MODULES[params.get('module')]) moduleKey = params.get('module');
+
+    const config = MODULES[moduleKey] || {
+      title: "Module",
+      sub: "Cette page n'a pas encore de configuration",
+      status: "Inconnu",
+      statusColor: "orange",
+      parchmentTitle: "Module en construction",
+      parchmentDesc: "Cette section sera disponible prochainement.",
+      objective: "—",
+      features: [],
+      horizon: "—",
+      horizonNote: "—",
+      sources: []
+    };
+
+    /* ------------------------------------------------------------------
+       Injection du contenu
+       ------------------------------------------------------------------ */
+    document.title = `Pirates Paradise — ${config.title}`;
+    document.getElementById('moduleTitle').textContent = config.title;
+    document.getElementById('pageTitle').textContent = config.title;
+    document.getElementById('pageSub').textContent = config.sub;
+
+    const statusTag = document.getElementById('statusTag');
+    statusTag.textContent = config.status;
+    statusTag.className = 'tag ' + (config.statusColor || 'orange');
+
+    document.getElementById('parchmentTitle').textContent = config.parchmentTitle;
+    document.getElementById('parchmentDesc').textContent = config.parchmentDesc;
+    document.getElementById('moduleObjective').textContent = config.objective;
+    document.getElementById('moduleHorizon').textContent = config.horizon;
+    document.getElementById('moduleHorizonNote').textContent = config.horizonNote;
+
+    // Features
+    const featuresList = document.getElementById('moduleFeatures');
+    featuresList.innerHTML = config.features.map(f => `<li>${f}</li>`).join('');
+
+    // Sources sous forme de tags
+    const sourcesContainer = document.getElementById('moduleSources');
+    sourcesContainer.innerHTML = config.sources.map(s => `<span class="src-tag">${s}</span>`).join('');
+
+    // Marquer le nav-link actif
+    const activeLink = document.querySelector(`.nav-link[data-nav="${moduleKey}"]`);
+    if (activeLink) activeLink.classList.add('active');
+
+    /* ------------------------------------------------------------------
+       Feedback local par module
+       ------------------------------------------------------------------ */
+    const feedbackKey = `pp_feedback_${moduleKey}`;
+    const feedbackArea = document.getElementById('feedbackArea');
+    const feedbackStatus = document.getElementById('feedbackStatus');
+    const saveBtn = document.getElementById('saveFeedbackBtn');
+
+    try {
+      feedbackArea.value = localStorage.getItem(feedbackKey) || '';
+    } catch (e) {}
+
+    let saveTimeout;
+    feedbackArea.addEventListener('input', () => {
+      clearTimeout(saveTimeout);
+      feedbackStatus.textContent = 'Modification...';
+      saveTimeout = setTimeout(() => {
+        try {
+          localStorage.setItem(feedbackKey, feedbackArea.value);
+          feedbackStatus.textContent = 'Sauvegardé localement à ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+        } catch (e) {
+          feedbackStatus.textContent = 'Erreur sauvegarde';
+        }
+      }, 500);
+    });
+
+    saveBtn.addEventListener('click', () => {
+      try {
+        localStorage.setItem(feedbackKey, feedbackArea.value);
+        feedbackStatus.textContent = 'Sauvegardé manuellement à ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+      } catch (e) {}
+    });
+
+  })();
+  </script>
+
+</body>
+</html>

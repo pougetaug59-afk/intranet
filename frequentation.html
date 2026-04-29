@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pirates Paradise — Fréquentation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Trade+Winds&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/cmdk.js" defer></script>
+</head>
+
+<body data-page="frequentation">
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">PP</div>
+        <div class="brand-text">
+          <div class="eyebrow">Pirates Paradise</div>
+          <h1>Fréquentation</h1>
+        </div>
+      </div>
+
+      <div class="search">
+        <div class="searchbox" id="cmdkTrigger">
+          <span style="color:var(--ink-3);">🔎</span>
+          <input type="search" placeholder="Rechercher..." readonly />
+          <span class="kbd">⌘ K</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a class="btn ghost" href="./index.html">🏠 Dashboard</a>
+        <a class="btn primary" href="./alerts.html">🚨 Alertes</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <nav class="nav">
+      <a class="nav-link" href="./index.html">Dashboard</a>
+      <a class="nav-link" href="./ca.html">CA</a>
+      <a class="nav-link active" href="./frequentation.html">Fréquentation</a>
+      <a class="nav-link" href="./alerts.html">Alertes</a>
+      <a class="nav-link" href="./ops.html">Ops</a>
+      <a class="nav-link" href="./docs.html">Docs</a>
+      <a class="nav-link" href="./tools.html">Outils</a>
+      <span class="nav-sep"></span>
+      <a class="nav-link" href="./crm.html">CRM</a>
+      <a class="nav-link" href="./b2b.html">B2B</a>
+      <a class="nav-link" href="./rh.html">RH</a>
+      <a class="nav-link" href="./finance.html">Compta</a>
+      <a class="nav-link" href="./com.html">Com</a>
+      <a class="nav-link" href="./gifts.html">Bons cadeaux</a>
+      <a class="nav-link" href="./settings.html">Réglages</a>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="serif" style="font-size:30px;color:var(--pp-navy);">Fréquentation</h1>
+        <div class="muted" style="margin-top:6px;">Couverts, fill rate, no-show, ticket moyen — pour piloter staffing et débit</div>
+      </div>
+      <div class="row">
+        <a class="btn ghost" href="./ca.html">💰 Voir le CA</a>
+        <a class="btn primary" href="./alerts.html">🚨 Alertes</a>
+      </div>
+    </div>
+
+    <!-- Control bar simplifié pour fréquentation -->
+    <div class="control-bar">
+      <div class="ctrl-block">
+        <div class="ctrl-label">Période</div>
+        <select class="select" id="periodSelect">
+          <option value="today">Aujourd'hui</option>
+          <option value="yesterday" selected>Hier</option>
+          <option value="week">Cette semaine</option>
+          <option value="month">Ce mois</option>
+          <option value="7d">7 derniers jours</option>
+        </select>
+      </div>
+      <div class="ctrl-block">
+        <div class="ctrl-label">Comparer à</div>
+        <select class="select" id="compareSelect">
+          <option value="n1" selected>Même jour N-1</option>
+          <option value="prev">Période précédente</option>
+          <option value="none">Pas de comparaison</option>
+        </select>
+      </div>
+      <div class="row" style="align-self:flex-end;">
+        <button class="btn ghost">📄 Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Carte principale : Fill rate ring + split résa/walk-in -->
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head">
+        <div>
+          <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Remplissage du jour</h2>
+          <div class="sub">Fill rate vs capacité maximale</div>
+        </div>
+        <span class="src-tag">Zelty + Zenchef</span>
+      </div>
+
+      <div class="freq-grid" style="margin-top:16px;">
+        <!-- Ring SVG -->
+        <div class="freq-main">
+          <div class="freq-ring-wrap">
+            <svg viewBox="0 0 130 130" style="width:100%;height:100%;">
+              <circle cx="65" cy="65" r="56" fill="none" stroke="rgba(18,21,37,0.06)" stroke-width="14"/>
+              <circle cx="65" cy="65" r="56" fill="none" stroke="#F69614" stroke-width="14"
+                      stroke-dasharray="351.86" stroke-dashoffset="36" stroke-linecap="round"
+                      transform="rotate(-90 65 65)" id="fillRing"/>
+            </svg>
+            <div class="freq-ring-center">
+              <div class="freq-ring-val" id="fillPct">90%</div>
+              <div class="freq-ring-lbl">Fill rate</div>
+            </div>
+          </div>
+          <div>
+            <div class="big-stat" id="coversValue">287<span class="unit"> couverts</span></div>
+            <div class="freq-main-meta" id="coversMeta">sur 320 places — capacité dimanche</div>
+            <div class="row" style="margin-top:10px;">
+              <span class="delta up" id="coversDelta">+5.1%</span>
+              <span class="compare-text">vs <strong>273</strong> (28 avril 2025)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="freq-stats">
+          <div class="freq-stat">
+            <div class="freq-stat-head">
+              <strong>Réservation vs Walk-in</strong>
+              <span class="muted">% des couverts</span>
+            </div>
+            <div class="split-bar">
+              <div class="split-resa" style="width:68%;"></div>
+              <div class="split-walk" style="width:32%;"></div>
+            </div>
+            <div class="freq-stat-foot">
+              <span><span class="dot" style="background:var(--pp-orange);"></span><strong>195</strong> réservations · 68%</span>
+              <span><span class="dot" style="background:rgba(18,21,37,0.30);"></span><strong>92</strong> walk-in · 32%</span>
+            </div>
+          </div>
+
+          <div class="freq-stat">
+            <div class="freq-stat-head">
+              <strong>No-show</strong>
+              <span class="delta up" style="font-size:11px;">-1.1pt vs N-1</span>
+            </div>
+            <div class="freq-stat-foot" style="font-size:13px;color:var(--ink);">
+              <span><strong>8</strong> sur 195 réservations · <strong>4.2%</strong></span>
+              <span class="muted">Seuil critique : 6%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI secondaires fréquentation -->
+    <div class="grid kpi-secondary" style="margin-bottom:22px;">
+      <div class="card" style="padding:18px;">
+        <div class="label">Ticket moyen</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;">42.80<span class="currency">€</span></div>
+        <div class="delta up" style="margin-top:4px;font-size:11px;">+3.0%</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">RevPASH</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;">7.20<span class="currency">€</span></div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">€ / siège / heure</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">Cumul WTD</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;">1 654</div>
+        <div class="delta up" style="margin-top:4px;font-size:11px;">+7.8%</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">Cumul MTD</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;">7 320</div>
+        <div class="delta up" style="margin-top:4px;font-size:11px;">+9.2%</div>
+      </div>
+    </div>
+
+    <!-- Distribution horaire + Origine résas -->
+    <div class="grid main-grid" style="margin-bottom:22px;">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Distribution horaire</h2>
+            <div class="sub">Couverts par tranche horaire</div>
+          </div>
+          <div class="hourly-peaks">
+            <span class="peak-tag"><span class="dot" style="background:var(--pp-orange);"></span>Pic midi 13h</span>
+            <span class="peak-tag"><span class="dot" style="background:var(--pp-orange-deep);"></span>Pic soir 20h</span>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="hourlyChart"></canvas>
+        </div>
+        <div class="hourly-foot">
+          <div class="hf-stat"><span class="muted">Couverts midi (12-15h)</span><strong>132</strong></div>
+          <div class="hf-stat"><span class="muted">Couverts soir (19-23h)</span><strong>155</strong></div>
+          <div class="hf-stat"><span class="muted">Service le plus dense</span><strong>20h-21h</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="label">Origine des couverts</div>
+            <div class="sub">Canaux d'acquisition</div>
+          </div>
+        </div>
+
+        <div class="repart-rows">
+          <div class="repart-row">
+            <div class="swatch" style="background:var(--pp-orange);"></div>
+            <div>
+              <div class="info">
+                <span class="name">Zenchef (site)</span>
+                <span class="pct">52%</span>
+              </div>
+              <div class="info" style="margin-top:2px;">
+                <span class="muted" style="font-size:11.5px;">102 couverts</span>
+                <span class="val" style="font-size:12px;">+6.4%</span>
+              </div>
+            </div>
+          </div>
+          <div class="repart-row">
+            <div class="swatch" style="background:var(--pp-navy);"></div>
+            <div>
+              <div class="info">
+                <span class="name">Walk-in</span>
+                <span class="pct">32%</span>
+              </div>
+              <div class="info" style="margin-top:2px;">
+                <span class="muted" style="font-size:11.5px;">92 couverts</span>
+                <span class="val" style="font-size:12px;">-2.1%</span>
+              </div>
+            </div>
+          </div>
+          <div class="repart-row">
+            <div class="swatch" style="background:var(--pp-teal);"></div>
+            <div>
+              <div class="info">
+                <span class="name">Téléphone</span>
+                <span class="pct">9%</span>
+              </div>
+              <div class="info" style="margin-top:2px;">
+                <span class="muted" style="font-size:11.5px;">26 couverts</span>
+                <span class="val" style="font-size:12px;">+1.2%</span>
+              </div>
+            </div>
+          </div>
+          <div class="repart-row">
+            <div class="swatch" style="background:var(--blue);"></div>
+            <div>
+              <div class="info">
+                <span class="name">Plateformes tiers</span>
+                <span class="pct">5%</span>
+              </div>
+              <div class="info" style="margin-top:2px;">
+                <span class="muted" style="font-size:11.5px;">14 couverts · TheFork, Google</span>
+                <span class="val" style="font-size:12px;">+12.8%</span>
+              </div>
+            </div>
+          </div>
+          <div class="repart-row">
+            <div class="swatch" style="background:var(--purple);"></div>
+            <div>
+              <div class="info">
+                <span class="name">Social Deal</span>
+                <span class="pct">2%</span>
+              </div>
+              <div class="info" style="margin-top:2px;">
+                <span class="muted" style="font-size:11.5px;">6 couverts</span>
+                <span class="val" style="font-size:12px;">-15.2%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart évolution fréquentation -->
+    <div class="card chart-card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Évolution couverts 7j</h2>
+          <div class="sub">Période N vs N-1</div>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:#F69614;"></span>2026</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:rgba(18,21,37,0.20);"></span>2025</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  (function () {
+    if (!window.Chart) return;
+
+    /* === Chart distribution horaire (bar) === */
+    const hours = ['12h','13h','14h','15h','16h','17h','18h','19h','20h','21h','22h','23h'];
+    const covers = [22, 38, 42, 18, 8, 6, 12, 28, 48, 42, 18, 5];
+
+    const ctx1 = document.getElementById('hourlyChart').getContext('2d');
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: hours,
+        datasets: [{
+          label: 'Couverts',
+          data: covers,
+          backgroundColor: covers.map(v => {
+            // Intensity-based color
+            const intensity = v / Math.max(...covers);
+            if (intensity > 0.8) return '#D87A0A';
+            if (intensity > 0.5) return '#F69614';
+            if (intensity > 0.3) return 'rgba(246, 150, 20, 0.6)';
+            return 'rgba(246, 150, 20, 0.30)';
+          }),
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#FFFCF3', titleColor: '#121525', bodyColor: '#2D3554',
+            borderColor: 'rgba(18,21,37,0.10)', borderWidth: 1, padding: 10,
+            callbacks: { label: (c) => c.parsed.y + ' couverts' }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#6B7494', font: { size: 11 } } },
+          y: { grid: { color: 'rgba(18,21,37,0.05)' }, ticks: { color: '#9098B4', font: { size: 11 } } }
+        }
+      }
+    });
+
+    /* === Chart trend 7j === */
+    const ctx2 = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+        datasets: [
+          {
+            label: 'N (2026)',
+            data: [240, 225, 248, 235, 268, 318, 287],
+            borderColor: '#F69614', borderWidth: 2.5, tension: 0.35, fill: true,
+            backgroundColor: (c) => {
+              const g = c.chart.ctx.createLinearGradient(0, 0, 0, 280);
+              g.addColorStop(0, 'rgba(246,150,20,0.20)'); g.addColorStop(1, 'rgba(246,150,20,0)');
+              return g;
+            },
+            pointRadius: 4, pointBackgroundColor: '#F69614', pointBorderColor: '#FFFCF3', pointBorderWidth: 2
+          },
+          {
+            label: 'N-1 (2025)',
+            data: [228, 215, 235, 230, 252, 305, 273],
+            borderColor: 'rgba(18,21,37,0.30)', borderWidth: 1.5, tension: 0.35, fill: false,
+            borderDash: [5, 5], pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#FFFCF3', titleColor: '#121525', bodyColor: '#2D3554',
+            borderColor: 'rgba(18,21,37,0.10)', borderWidth: 1, padding: 10,
+            callbacks: { label: (c) => c.dataset.label + ': ' + c.parsed.y + ' couverts' }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#6B7494' } },
+          y: { grid: { color: 'rgba(18,21,37,0.05)' }, ticks: { color: '#9098B4' } }
+        }
+      }
+    });
+  })();
+  </script>
+
+</body>
+</html>

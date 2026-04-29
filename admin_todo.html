@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pirates Paradise — Roadmap & To-do modules</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Trade+Winds&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/app.css">
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/cmdk.js" defer></script>
+
+  <style>
+    .module-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      transition: all 0.12s ease;
+    }
+    .module-row:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+    .module-row .icon-cell {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .module-row .info .name {
+      font-weight: 500;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .module-row .info .desc {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .module-row .horizon {
+      font-size: 11px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      min-width: 80px;
+    }
+    .progress-mini {
+      width: 100px;
+      height: 6px;
+      background: rgba(18, 21, 37, 0.05);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .progress-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pp-orange), var(--pp-orange-soft));
+    }
+    .status-done .progress-mini-fill { background: linear-gradient(90deg, var(--green), #4FBC8F); }
+    .status-progress .progress-mini-fill { background: linear-gradient(90deg, var(--pp-orange), var(--pp-orange-soft)); }
+    .status-planned .progress-mini-fill { background: rgba(18, 21, 37, 0.15); }
+
+    @media (max-width: 720px) {
+      .module-row {
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+      }
+      .module-row .horizon, .module-row .progress-mini, .module-row .btn { grid-column: 2; justify-self: start; }
+    }
+  </style>
+</head>
+
+<body data-page="admin">
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">PP</div>
+        <div class="brand-text">
+          <div class="eyebrow">Pirates Paradise</div>
+          <h1>Roadmap & To-do</h1>
+        </div>
+      </div>
+
+      <div class="search">
+        <div class="searchbox" id="cmdkTrigger">
+          <span style="color:var(--ink-3);">🔎</span>
+          <input type="search" placeholder="Rechercher un module..." readonly />
+          <span class="kbd">⌘ K</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a class="btn ghost" href="./index.html">🏠 Dashboard</a>
+        <a class="btn primary" href="./Pirates_Paradise_OS_Roadmap.md" target="_blank">📄 Roadmap MD</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <nav class="nav">
+      <a class="nav-link" href="./index.html">Dashboard</a>
+      <a class="nav-link" href="./ca.html">CA</a>
+      <a class="nav-link" href="./frequentation.html">Fréquentation</a>
+      <a class="nav-link" href="./alerts.html">Alertes</a>
+      <a class="nav-link" href="./ops.html">Ops</a>
+      <a class="nav-link" href="./docs.html">Docs</a>
+      <a class="nav-link" href="./tools.html">Outils</a>
+      <span class="nav-sep"></span>
+      <a class="nav-link" href="./crm.html">CRM</a>
+      <a class="nav-link" href="./b2b.html">B2B</a>
+      <a class="nav-link" href="./rh.html">RH</a>
+      <a class="nav-link" href="./finance.html">Compta</a>
+      <a class="nav-link" href="./com.html">Com</a>
+      <a class="nav-link" href="./gifts.html">Bons cadeaux</a>
+      <a class="nav-link" href="./settings.html">Réglages</a>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="serif" style="font-size:30px;color:var(--pp-navy);">Roadmap & To-do modules</h1>
+        <div class="muted" style="margin-top:6px;">État d'avancement des 14 modules de Pirates Paradise OS</div>
+      </div>
+      <div class="row">
+        <span class="tag green" id="tagDone">— faits</span>
+        <span class="tag orange" id="tagProgress">— en cours</span>
+        <span class="tag" id="tagPlanned">— planifiés</span>
+      </div>
+    </div>
+
+    <!-- KPI roadmap -->
+    <div class="grid kpi-secondary" style="margin-bottom:22px;">
+      <div class="card" style="padding:18px;">
+        <div class="label">Modules totaux</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:28px;margin-top:10px;">14</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">Vision complète OS</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label" style="color:var(--green);">Faits</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:28px;margin-top:10px;color:var(--green);" id="countDone">3</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">Production-ready</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label orange">En cours</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:28px;margin-top:10px;color:var(--pp-orange-deep);" id="countProgress">0</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">Sprint actif</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">Planifiés</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:28px;margin-top:10px;" id="countPlanned">11</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">Backlog priorisé</div>
+      </div>
+    </div>
+
+    <!-- Filtres horizon -->
+    <div class="card" style="margin-bottom:18px;padding:14px 18px;">
+      <div class="row" style="gap:16px;justify-content:space-between;">
+        <div class="row" style="gap:8px;">
+          <span class="label" style="margin-right:6px;">Filtrer :</span>
+          <button class="btn" data-filter="all">Tous</button>
+          <button class="btn ghost" data-filter="done">Faits</button>
+          <button class="btn ghost" data-filter="progress">En cours</button>
+          <button class="btn ghost" data-filter="planned">Planifiés</button>
+        </div>
+        <div class="row" style="gap:8px;">
+          <span class="label" style="margin-right:6px;">Horizon :</span>
+          <button class="btn ghost" data-horizon="all">Tous</button>
+          <button class="btn ghost" data-horizon="H1">H1</button>
+          <button class="btn ghost" data-horizon="H2">H2</button>
+          <button class="btn ghost" data-horizon="H3">H3</button>
+          <button class="btn ghost" data-horizon="H4">H4</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste des modules -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Modules de l'OS</h2>
+          <div class="sub">Cliquer sur un module pour ouvrir sa page</div>
+        </div>
+      </div>
+
+      <div id="moduleList" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- Légende statuts -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <div class="label">Légende</div>
+        </div>
+      </div>
+      <div style="font-size:13px;line-height:1.7;color:var(--ink-2);">
+        <strong style="color:var(--green);">✓ Fait</strong> — module en production, accessible par les équipes.<br>
+        <strong style="color:var(--pp-orange-deep);">◐ En cours</strong> — sprint actif en cours de développement.<br>
+        <strong style="color:var(--ink-3);">○ Planifié</strong> — dans la roadmap, pas encore commencé. Positionné sur un horizon (H1 à H4).
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  (function () {
+    /* ------------------------------------------------------------------
+       Configuration des modules
+       ------------------------------------------------------------------ */
+    const MODULES = [
+      // === FAITS (H1 livrés) ===
+      { key: 'home',          title: 'Dashboard',       desc: 'Page d\'accueil OS, accès rapide',           href: './index.html',          icon: '🏠', status: 'done',     progress: 100, horizon: 'H1' },
+      { key: 'ca',            title: 'CA',              desc: 'Analytics chiffre d\'affaires multi-période', href: './ca.html',             icon: '💰', status: 'done',     progress: 100, horizon: 'H1' },
+      { key: 'frequentation', title: 'Fréquentation',   desc: 'Couverts, fill rate, no-show, ticket moyen',  href: './frequentation.html',  icon: '👥', status: 'done',     progress: 100, horizon: 'H1' },
+
+      // === PLANIFIÉS H2 (couche métier critique) ===
+      { key: 'b2b',           title: 'B2B',             desc: 'Pipeline commercial, comptes-clés',           href: './b2b.html',            icon: '🤝', status: 'planned',  progress: 0,   horizon: 'H2' },
+
+      // === PLANIFIÉS H3 (couche prédictive) ===
+      { key: 'alerts',        title: 'Alertes',         desc: 'Détection d\'anomalies métier',               href: './alerts.html',         icon: '🚨', status: 'planned',  progress: 0,   horizon: 'H3' },
+      { key: 'crm',           title: 'CRM',             desc: 'Fidélité Hey Pongo, segmentation RFM',        href: './crm.html',            icon: '🧭', status: 'planned',  progress: 0,   horizon: 'H3' },
+
+      // === PLANIFIÉS H4 (modules OS étendus) ===
+      { key: 'ops',           title: 'Ops du jour',     desc: 'Briefing, checklists HACCP, incidents',       href: './ops.html',            icon: '⚓', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'docs',          title: 'Docs',            desc: 'Procédures, fiches de poste',                 href: './docs.html',           icon: '📚', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'tools',         title: 'Outils',          desc: 'Boîte à outils et raccourcis',                href: './tools.html',          icon: '🧰', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'rh',            title: 'RH',              desc: 'Planning, recognition, fiches de poste',      href: './rh.html',             icon: '👤', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'finance',       title: 'Compta',          desc: 'Exports comptables, factures',                href: './finance.html',        icon: '📊', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'com',           title: 'Com',             desc: 'Calendrier éditorial Insta + LinkedIn',       href: './com.html',            icon: '📣', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'gifts',         title: 'Bons cadeaux',    desc: 'Émission, suivi, expiration',                 href: './gifts.html',          icon: '🎁', status: 'planned',  progress: 0,   horizon: 'H4' },
+      { key: 'settings',      title: 'Réglages',        desc: 'Utilisateurs, intégrations, seuils',          href: './settings.html',       icon: '⚙️', status: 'planned',  progress: 0,   horizon: 'H4' }
+    ];
+
+    /* ------------------------------------------------------------------
+       Rendu de la liste
+       ------------------------------------------------------------------ */
+    const list = document.getElementById('moduleList');
+    let activeStatusFilter = 'all';
+    let activeHorizonFilter = 'all';
+
+    function statusInfo(s) {
+      if (s === 'done')     return { label: '✓ Fait',     color: 'green',  bgIcon: 'rgba(43, 164, 111, 0.10)', textIcon: 'var(--green)' };
+      if (s === 'progress') return { label: '◐ En cours', color: 'orange', bgIcon: 'rgba(246, 150, 20, 0.10)', textIcon: 'var(--pp-orange-deep)' };
+      return                       { label: '○ Planifié', color: '',       bgIcon: 'rgba(18, 21, 37, 0.05)',   textIcon: 'var(--ink-3)' };
+    }
+
+    function render() {
+      list.innerHTML = '';
+      const filtered = MODULES.filter(m => {
+        if (activeStatusFilter !== 'all' && m.status !== activeStatusFilter) return false;
+        if (activeHorizonFilter !== 'all' && m.horizon !== activeHorizonFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="muted" style="text-align:center;padding:30px 0;">Aucun module ne correspond aux filtres.</div>';
+        return;
+      }
+
+      filtered.forEach(m => {
+        const info = statusInfo(m.status);
+        const row = document.createElement('div');
+        row.className = `module-row status-${m.status}`;
+        row.innerHTML = `
+          <div class="icon-cell" style="background:${info.bgIcon};color:${info.textIcon};">${m.icon}</div>
+          <div class="info">
+            <div class="name">${m.title}</div>
+            <div class="desc">${m.desc}</div>
+          </div>
+          <div class="horizon">${m.horizon}</div>
+          <div class="progress-mini" title="${m.progress}%">
+            <div class="progress-mini-fill" style="width:${m.progress}%;"></div>
+          </div>
+          <a class="btn ghost" href="${m.href}" style="padding:6px 14px;font-size:12px;">Ouvrir →</a>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    render();
+
+    /* ------------------------------------------------------------------
+       Compteurs
+       ------------------------------------------------------------------ */
+    const counts = MODULES.reduce((acc, m) => { acc[m.status] = (acc[m.status]||0)+1; return acc; }, {});
+    document.getElementById('countDone').textContent = counts.done || 0;
+    document.getElementById('countProgress').textContent = counts.progress || 0;
+    document.getElementById('countPlanned').textContent = counts.planned || 0;
+    document.getElementById('tagDone').textContent = `${counts.done || 0} faits`;
+    document.getElementById('tagProgress').textContent = `${counts.progress || 0} en cours`;
+    document.getElementById('tagPlanned').textContent = `${counts.planned || 0} planifiés`;
+
+    /* ------------------------------------------------------------------
+       Filtres
+       ------------------------------------------------------------------ */
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStatusFilter = btn.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach(b => {
+          b.classList.toggle('ghost', b.dataset.filter !== activeStatusFilter);
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-horizon]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeHorizonFilter = btn.dataset.horizon;
+        document.querySelectorAll('[data-horizon]').forEach(b => {
+          b.classList.toggle('ghost', b.dataset.horizon !== activeHorizonFilter);
+        });
+        render();
+      });
+    });
+  })();
+  </script>
+
+</body>
+</html>

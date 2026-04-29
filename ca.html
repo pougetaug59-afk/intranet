@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pirates Paradise — CA & Analytics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Trade+Winds&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/cmdk.js" defer></script>
+</head>
+
+<body data-page="ca">
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">PP</div>
+        <div class="brand-text">
+          <div class="eyebrow">Pirates Paradise</div>
+          <h1>CA & Analytics</h1>
+        </div>
+      </div>
+
+      <div class="search">
+        <div class="searchbox" id="cmdkTrigger">
+          <span style="color:var(--ink-3);">🔎</span>
+          <input type="search" placeholder="Rechercher..." readonly />
+          <span class="kbd">⌘ K</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a class="btn ghost" href="./index.html">🏠 Dashboard</a>
+        <a class="btn primary" href="./alerts.html">🚨 Alertes</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <nav class="nav">
+      <a class="nav-link" href="./index.html">Dashboard</a>
+      <a class="nav-link active" href="./ca.html">CA</a>
+      <a class="nav-link" href="./frequentation.html">Fréquentation</a>
+      <a class="nav-link" href="./alerts.html">Alertes</a>
+      <a class="nav-link" href="./ops.html">Ops</a>
+      <a class="nav-link" href="./docs.html">Docs</a>
+      <a class="nav-link" href="./tools.html">Outils</a>
+      <span class="nav-sep"></span>
+      <a class="nav-link" href="./crm.html">CRM</a>
+      <a class="nav-link" href="./b2b.html">B2B</a>
+      <a class="nav-link" href="./rh.html">RH</a>
+      <a class="nav-link" href="./finance.html">Compta</a>
+      <a class="nav-link" href="./com.html">Com</a>
+      <a class="nav-link" href="./gifts.html">Bons cadeaux</a>
+      <a class="nav-link" href="./settings.html">Réglages</a>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="serif" style="font-size:30px;color:var(--pp-navy);">Chiffre d'affaires</h1>
+        <div class="muted" style="margin-top:6px;">Pilotage du CA jour, semaine, mois — avec comparaisons N-1</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="exportBtn">📄 Exporter CSV</button>
+        <a class="btn primary" href="./alerts.html">🚨 Alertes</a>
+      </div>
+    </div>
+
+    <!-- Control bar : période + comparaison + scope -->
+    <div class="control-bar">
+      <div class="ctrl-block">
+        <div class="ctrl-label">Période</div>
+        <div class="ctrl-row">
+          <select class="select" id="periodSelect" style="width:100%;">
+            <option value="today">Aujourd'hui</option>
+            <option value="yesterday" selected>Hier</option>
+            <option value="week">Cette semaine</option>
+            <option value="month">Ce mois</option>
+            <option value="7d">7 derniers jours</option>
+            <option value="30d">30 derniers jours</option>
+            <option value="ytd">Année en cours (YTD)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-label">Comparer à</div>
+        <div class="ctrl-row">
+          <select class="select" id="compareSelect" style="width:100%;">
+            <option value="n1" selected>Même jour N-1</option>
+            <option value="n2">Même jour N-2</option>
+            <option value="prev">Période précédente</option>
+            <option value="none">Pas de comparaison</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="scope-toggle" id="scopeToggle">
+        <button data-scope="total" class="active">Total</button>
+        <button data-scope="resto">Restauration</button>
+        <button data-scope="shop" class="teal">Boutique</button>
+      </div>
+    </div>
+
+    <!-- Context bar -->
+    <div class="context-bar">
+      <div class="ctx-piece">
+        <span class="ctx-key">Période :</span>
+        <span class="ctx-val" id="ctxPeriodVal">Hier</span>
+        <span class="ctx-dates" id="ctxPeriodDates">26 avril 2026</span>
+      </div>
+      <span class="ctx-arrow">→</span>
+      <div class="ctx-piece">
+        <span class="ctx-key">vs</span>
+        <span class="ctx-val" id="ctxCompareVal">Même jour N-1</span>
+        <span class="ctx-dates" id="ctxCompareDates">28 avril 2025</span>
+      </div>
+      <div class="ctx-piece end">
+        <span class="scope-badge" id="scopeBadge">Vue : Total</span>
+      </div>
+    </div>
+
+    <!-- KPI hero -->
+    <div class="grid kpi-hero" style="margin-bottom:18px;">
+      <div class="card featured">
+        <div class="card-head">
+          <div>
+            <div class="label orange" id="kpi_main_label">CA Total</div>
+            <div class="sub" id="kpi_main_sub">Restauration + boutique + B2B</div>
+          </div>
+          <span class="src-tag">Zelty</span>
+        </div>
+        <div class="kpi-value" id="kpi_main_value">—</div>
+        <div class="kpi-row">
+          <span class="delta flat" id="kpi_main_delta">—</span>
+          <span class="compare-text">vs <strong id="kpi_main_ref">—</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="label">Cumul semaine (WTD)</div>
+          <span class="src-tag">Zelty</span>
+        </div>
+        <div class="kpi-value kpi-value-sm" id="kpi_wtd">—</div>
+        <div class="kpi-row">
+          <span class="delta flat" id="kpi_wtd_delta">—</span>
+          <span class="compare-text">vs N-1</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="label">Cumul mois (MTD)</div>
+          <span class="src-tag">Zelty</span>
+        </div>
+        <div class="kpi-value kpi-value-sm" id="kpi_mtd">—</div>
+        <div class="kpi-row">
+          <span class="delta flat" id="kpi_mtd_delta">—</span>
+          <span class="compare-text">vs N-1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI secondaires -->
+    <div class="grid kpi-secondary" style="margin-bottom:22px;">
+      <div class="card" style="padding:18px;">
+        <div class="label">Couverts</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;" id="kpi_covers">—</div>
+        <div class="delta flat" id="kpi_covers_delta" style="margin-top:4px;font-size:11px;">—</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">Ticket moyen</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;" id="kpi_tm">—</div>
+        <div class="delta flat" id="kpi_tm_delta" style="margin-top:4px;font-size:11px;">—</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">RevPASH</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;" id="kpi_revpash">—</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">€ / siège / heure</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="label">Upsell rate</div>
+        <div class="kpi-value kpi-value-sm" style="font-size:24px;margin-top:10px;" id="kpi_upsell">—</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">% couverts avec dessert/boisson</div>
+      </div>
+    </div>
+
+    <!-- Chart évolution + Répartition -->
+    <div class="grid main-grid" style="margin-bottom:22px;">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Évolution CA</h2>
+            <div class="sub">Période sélectionnée vs même période N-1</div>
+          </div>
+          <div class="chart-period-toggle">
+            <button data-period="7d" class="active">7j</button>
+            <button data-period="30d">30j</button>
+            <button data-period="90d">90j</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="caChart"></canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:#F69614;"></span>Période N (2026)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:rgba(18,21,37,0.20);"></span>Période N-1 (2025)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="label">Répartition CA</div>
+            <div class="sub">4 segments — cumul mois</div>
+          </div>
+        </div>
+        <div class="rev-bar">
+          <div class="rev-seg" style="width:62%;background:var(--pp-navy);"></div>
+          <div class="rev-seg" style="width:13%;background:var(--pp-teal);"></div>
+          <div class="rev-seg" style="width:14%;background:var(--purple);"></div>
+          <div class="rev-seg" style="width:11%;background:var(--blue);"></div>
+        </div>
+        <div class="rev-list">
+          <div class="rev-row">
+            <span class="dot" style="background:var(--pp-navy);"></span>
+            <span class="rev-name">Restauration</span>
+            <span class="rev-pct">62%</span>
+            <span class="rev-val">241 800€</span>
+            <span class="rev-delta delta up">+6.4%</span>
+          </div>
+          <div class="rev-row">
+            <span class="dot" style="background:var(--pp-teal);"></span>
+            <span class="rev-name">Boutique</span>
+            <span class="rev-pct">13%</span>
+            <span class="rev-val">50 700€</span>
+            <span class="rev-delta delta up">+18.2%</span>
+          </div>
+          <div class="rev-row">
+            <span class="dot" style="background:var(--purple);"></span>
+            <span class="rev-name">Anniversaires</span>
+            <span class="rev-pct">14%</span>
+            <span class="rev-val">54 600€</span>
+            <span class="rev-delta delta up">+12.8%</span>
+          </div>
+          <div class="rev-row">
+            <span class="dot" style="background:var(--blue);"></span>
+            <span class="rev-name">B2B / Entreprises</span>
+            <span class="rev-pct">11%</span>
+            <span class="rev-val">42 900€</span>
+            <span class="rev-delta delta down">-3.1%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top produits + Notes -->
+    <div class="grid bottom-grid" style="margin-bottom:22px;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="label">Top produits</div>
+            <div class="sub">Cumul mois — 5 best-sellers</div>
+          </div>
+          <div class="mini-tabs">
+            <button class="active">Resto</button>
+            <button>Boutique</button>
+          </div>
+        </div>
+
+        <div class="prod-list">
+          <div class="prod-row">
+            <div class="prod-rank">01</div>
+            <div class="prod-info">
+              <div class="prod-name">Plat du Capitaine</div>
+              <div class="prod-cat">Plat · 1 842 vendus</div>
+              <div class="prod-bar"><div class="prod-bar-fill" style="width:100%;"></div></div>
+            </div>
+            <div class="prod-stats">
+              <div class="prod-ca">64 470€</div>
+              <span class="delta up">+12.4%</span>
+            </div>
+          </div>
+          <div class="prod-row">
+            <div class="prod-rank">02</div>
+            <div class="prod-info">
+              <div class="prod-name">Burger Le Pirate</div>
+              <div class="prod-cat">Plat · 1 521 vendus</div>
+              <div class="prod-bar"><div class="prod-bar-fill" style="width:64%;"></div></div>
+            </div>
+            <div class="prod-stats">
+              <div class="prod-ca">41 067€</div>
+              <span class="delta up">+4.1%</span>
+            </div>
+          </div>
+          <div class="prod-row">
+            <div class="prod-rank">03</div>
+            <div class="prod-info">
+              <div class="prod-name">Tartare de la Côte</div>
+              <div class="prod-cat">Plat · 1 208 vendus</div>
+              <div class="prod-bar"><div class="prod-bar-fill" style="width:60%;"></div></div>
+            </div>
+            <div class="prod-stats">
+              <div class="prod-ca">38 656€</div>
+              <span class="delta down">-3.2%</span>
+            </div>
+          </div>
+          <div class="prod-row">
+            <div class="prod-rank">04</div>
+            <div class="prod-info">
+              <div class="prod-name">Cocktail Rhum d'Or</div>
+              <div class="prod-cat">Boisson · 2 104 vendus</div>
+              <div class="prod-bar"><div class="prod-bar-fill" style="width:33%;"></div></div>
+            </div>
+            <div class="prod-stats">
+              <div class="prod-ca">21 040€</div>
+              <span class="delta up">+18.7%</span>
+            </div>
+          </div>
+          <div class="prod-row">
+            <div class="prod-rank">05</div>
+            <div class="prod-info">
+              <div class="prod-name">Dessert Île au Trésor</div>
+              <div class="prod-cat">Dessert · 1 456 vendus</div>
+              <div class="prod-bar"><div class="prod-bar-fill" style="width:23%;"></div></div>
+            </div>
+            <div class="prod-stats">
+              <div class="prod-ca">14 560€</div>
+              <span class="delta up">+6.8%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Notes du manager</h2>
+            <div class="sub">Journal partagé direction</div>
+          </div>
+        </div>
+        <textarea
+          class="notes-area"
+          id="notesArea"
+          placeholder="Note du jour, incident, fait marquant..."
+        ></textarea>
+        <div class="notes-meta">
+          <span id="notesStatus">Sauvegarde locale</span>
+          <span><span id="notesCount">0</span> / 500</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  (function () {
+    /* === Mock data simplifié pour démo (à brancher sur n8n /pp/ca) === */
+    const SCOPE_DATA = {
+      total: { ca: 14245, ca_n1: 13165, wtd: 87600, wtd_n1: 81200, mtd: 384500, mtd_n1: 360000 },
+      resto: { ca: 12400, ca_n1: 11580, wtd: 76300, wtd_n1: 71400, mtd: 332700, mtd_n1: 312500 },
+      shop:  { ca:  1845, ca_n1:  1585, wtd: 11300, wtd_n1:  9800, mtd:  51800, mtd_n1:  47500 }
+    };
+    let currentScope = 'total';
+
+    function fmtEur(v) { return v.toLocaleString('fr-FR', { maximumFractionDigits: 0 }); }
+    function pct(a, b) { return b > 0 ? ((a - b) / b) * 100 : 0; }
+    function setDelta(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('up', 'down', 'flat');
+      if (value > 0.5)  { el.classList.add('up');   el.textContent = `+${value.toFixed(1)}%`; }
+      else if (value < -0.5) { el.classList.add('down'); el.textContent = `${value.toFixed(1)}%`; }
+      else { el.classList.add('flat'); el.textContent = `${value.toFixed(1)}%`; }
+    }
+
+    function refresh() {
+      const d = SCOPE_DATA[currentScope];
+      document.getElementById('kpi_main_value').innerHTML = `${fmtEur(d.ca)}<span class="currency">€</span>`;
+      setDelta('kpi_main_delta', pct(d.ca, d.ca_n1));
+      document.getElementById('kpi_main_ref').textContent = `${fmtEur(d.ca_n1)}€`;
+
+      document.getElementById('kpi_wtd').innerHTML = `${fmtEur(d.wtd)}<span class="currency">€</span>`;
+      setDelta('kpi_wtd_delta', pct(d.wtd, d.wtd_n1));
+
+      document.getElementById('kpi_mtd').innerHTML = `${fmtEur(d.mtd)}<span class="currency">€</span>`;
+      setDelta('kpi_mtd_delta', pct(d.mtd, d.mtd_n1));
+
+      // KPI secondaires (mockés, scope-aware)
+      document.getElementById('kpi_covers').textContent = currentScope === 'shop' ? '52 articles' : '287';
+      setDelta('kpi_covers_delta', currentScope === 'shop' ? 11.2 : 5.1);
+
+      document.getElementById('kpi_tm').innerHTML = currentScope === 'shop' ? `35.50<span class="currency">€</span>` : `42.80<span class="currency">€</span>`;
+      setDelta('kpi_tm_delta', currentScope === 'shop' ? -2.5 : 3.0);
+
+      document.getElementById('kpi_revpash').innerHTML = `${(d.ca / (550 * 8)).toFixed(2)}<span class="currency">€</span>`;
+      document.getElementById('kpi_upsell').innerHTML = `48<span class="currency">%</span>`;
+
+      // Scope badge
+      const labelMap = { total: 'Total', resto: 'Restauration', shop: 'Boutique' };
+      document.getElementById('scopeBadge').textContent = `Vue : ${labelMap[currentScope]}`;
+      document.getElementById('scopeBadge').className = currentScope === 'shop' ? 'scope-badge teal' : 'scope-badge';
+
+      // Update labels
+      const subMap = {
+        total: 'Restauration + boutique + B2B',
+        resto: 'Restauration uniquement',
+        shop:  'Boutique uniquement'
+      };
+      document.getElementById('kpi_main_sub').textContent = subMap[currentScope];
+    }
+
+    /* === Scope toggle === */
+    document.querySelectorAll('#scopeToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#scopeToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentScope = btn.dataset.scope;
+        refresh();
+      });
+    });
+
+    /* === Period select dynamic context === */
+    document.getElementById('periodSelect').addEventListener('change', (e) => {
+      const labels = {
+        today: 'Aujourd\'hui', yesterday: 'Hier',
+        week: 'Cette semaine', month: 'Ce mois',
+        '7d': '7 derniers jours', '30d': '30 derniers jours', ytd: 'Année en cours'
+      };
+      document.getElementById('ctxPeriodVal').textContent = labels[e.target.value] || e.target.value;
+    });
+
+    document.getElementById('compareSelect').addEventListener('change', (e) => {
+      const labels = {
+        n1: 'Même jour N-1', n2: 'Même jour N-2',
+        prev: 'Période précédente', none: 'Pas de comparaison'
+      };
+      document.getElementById('ctxCompareVal').textContent = labels[e.target.value];
+    });
+
+    refresh();
+
+    /* === Chart Chart.js === */
+    if (window.Chart) {
+      const ctx = document.getElementById('caChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+          datasets: [
+            {
+              label: 'N (2026)',
+              data: [12500, 11800, 13200, 12900, 14100, 16800, 14245],
+              borderColor: '#F69614', borderWidth: 2.5, tension: 0.35, fill: true,
+              backgroundColor: (c) => {
+                const g = c.chart.ctx.createLinearGradient(0, 0, 0, 280);
+                g.addColorStop(0, 'rgba(246,150,20,0.25)'); g.addColorStop(1, 'rgba(246,150,20,0)');
+                return g;
+              },
+              pointRadius: 4, pointBackgroundColor: '#F69614', pointBorderColor: '#FFFCF3', pointBorderWidth: 2
+            },
+            {
+              label: 'N-1 (2025)',
+              data: [11800, 11200, 12100, 12300, 13500, 15800, 13165],
+              borderColor: 'rgba(18,21,37,0.30)', borderWidth: 1.5, tension: 0.35, fill: false,
+              borderDash: [5, 5], pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#FFFCF3', titleColor: '#121525', bodyColor: '#2D3554',
+              borderColor: 'rgba(18,21,37,0.10)', borderWidth: 1, padding: 10,
+              callbacks: { label: (ctx) => ctx.dataset.label + ': ' + fmtEur(ctx.parsed.y) + '€' }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#6B7494' } },
+            y: { grid: { color: 'rgba(18,21,37,0.05)' }, ticks: { color: '#9098B4', callback: v => (v/1000).toFixed(0) + 'k' } }
+          }
+        }
+      });
+    }
+
+    /* === Notes locales === */
+    const notesArea = document.getElementById('notesArea');
+    const notesCount = document.getElementById('notesCount');
+    const notesStatus = document.getElementById('notesStatus');
+
+    try {
+      notesArea.value = localStorage.getItem('pp_notes_ca') || '';
+      notesCount.textContent = notesArea.value.length;
+    } catch (e) {}
+
+    let notesTimer;
+    notesArea.addEventListener('input', () => {
+      notesCount.textContent = notesArea.value.length;
+      clearTimeout(notesTimer);
+      notesStatus.textContent = 'Modification...';
+      notesTimer = setTimeout(() => {
+        try {
+          localStorage.setItem('pp_notes_ca', notesArea.value);
+          notesStatus.textContent = 'Sauvegardé à ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+        } catch (e) {}
+      }, 500);
+    });
+
+    /* === Export CSV (mock) === */
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const csv = 'Date,Scope,CA,CA_N1,Couverts,Ticket\n2026-04-26,' + currentScope + ',' + SCOPE_DATA[currentScope].ca + ',' + SCOPE_DATA[currentScope].ca_n1 + ',287,42.80';
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pp_ca_${currentScope}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+  })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pirates Paradise — Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Trade+Winds&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/cmdk.js" defer></script>
+</head>
+
+<body data-page="home">
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">PP</div>
+        <div class="brand-text">
+          <div class="eyebrow">Pirates Paradise</div>
+          <h1>Direction & managers</h1>
+        </div>
+      </div>
+
+      <div class="search">
+        <div class="searchbox" id="cmdkTrigger">
+          <span style="color:var(--ink-3);">🔎</span>
+          <input type="search" placeholder="Rechercher une page, un outil..." readonly />
+          <span class="kbd">⌘ K</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <select class="select" id="roleSelect">
+          <option>Manager</option>
+          <option>Direction</option>
+          <option>Salle</option>
+          <option>Cuisine</option>
+          <option>Bar</option>
+        </select>
+        <span class="pill" id="servicePill"><span class="dot"></span>Hors service</span>
+        <div class="user">AC</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <nav class="nav">
+      <a class="nav-link active" href="./index.html">🏠 Dashboard</a>
+      <a class="nav-link" href="./ca.html">CA</a>
+      <a class="nav-link" href="./frequentation.html">Fréquentation</a>
+      <a class="nav-link" href="./alerts.html">Alertes</a>
+      <a class="nav-link" href="./ops.html">Ops</a>
+      <a class="nav-link" href="./docs.html">Docs</a>
+      <a class="nav-link" href="./tools.html">Outils</a>
+      <span class="nav-sep"></span>
+      <a class="nav-link" href="./crm.html">CRM</a>
+      <a class="nav-link" href="./b2b.html">B2B</a>
+      <a class="nav-link" href="./rh.html">RH</a>
+      <a class="nav-link" href="./finance.html">Compta</a>
+      <a class="nav-link" href="./com.html">Com</a>
+      <a class="nav-link" href="./gifts.html">Bons cadeaux</a>
+      <a class="nav-link" href="./settings.html">Réglages</a>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="serif" style="font-size:30px;color:var(--pp-navy);">Tableau de bord</h1>
+        <div class="muted" style="margin-top:6px;">Dernière mise à jour : <strong id="lastUpdate">—</strong></div>
+      </div>
+      <div class="row">
+        <a class="btn ghost" href="./admin_todo.html">📋 Roadmap</a>
+        <a class="btn primary" href="./ca.html">Voir analytics →</a>
+      </div>
+    </div>
+
+    <!-- Priorité du jour (parchemin) -->
+    <div class="card parchment" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <span class="badge">Priorité du jour</span>
+          <h2 class="brush" style="font-size:30px;color:var(--pp-navy);margin-top:8px;">Bienvenue à bord, Capitaine</h2>
+          <div class="sub" style="margin-top:8px;font-size:14px;line-height:1.6;">
+            Pirates Paradise OS centralise pilotage, opérations et communication. Cmd+K pour rechercher partout.
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px;">
+        <a class="btn navy" href="./ops.html">⚓ Ops du jour</a>
+        <a class="btn ghost" href="./alerts.html">🚨 Alertes prioritaires</a>
+        <a class="btn ghost" href="./admin_todo.html">📋 Voir tous les modules</a>
+      </div>
+    </div>
+
+    <!-- KPI hero -->
+    <div class="grid kpi-hero" style="margin-bottom:18px;">
+
+      <div class="card featured">
+        <div class="card-head">
+          <div>
+            <div class="label orange">CA Jour</div>
+            <div class="sub">Restauration + boutique + B2B</div>
+          </div>
+          <span class="src-tag">Zelty</span>
+        </div>
+        <div class="kpi-value" id="kpi_ca_day">—</div>
+        <div class="kpi-row">
+          <span class="delta flat" id="kpi_ca_delta">—</span>
+          <span class="compare-text">vs <strong>même jour N-1</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="label">Couverts Jour</div>
+          <span class="src-tag">Zelty</span>
+        </div>
+        <div class="kpi-value kpi-value-sm" id="kpi_covers_day">—</div>
+        <div class="kpi-row">
+          <span class="delta flat" id="kpi_covers_delta">—</span>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-top:8px;" id="kpi_covers_note">Capacité maximale 320</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="label">Ticket moyen</div>
+          <span class="src-tag">Zelty</span>
+        </div>
+        <div class="kpi-value kpi-value-sm" id="kpi_tm_day">—</div>
+        <div class="kpi-row">
+          <span class="delta flat" id="kpi_tm_delta">—</span>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-top:8px;">Vise upsell desserts + boissons</div>
+      </div>
+
+    </div>
+
+    <!-- Chart + Accès rapide -->
+    <div class="grid main-grid" style="margin-bottom:22px;">
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Évolution CA</h2>
+            <div class="sub">7 derniers jours</div>
+          </div>
+          <a class="btn ghost" href="./ca.html" style="padding:6px 12px;font-size:12px;">Voir détail →</a>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="caChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Accès rapide</h2>
+            <div class="sub">Modules les plus consultés</div>
+          </div>
+        </div>
+
+        <div class="col" style="margin-top:14px;">
+          <a href="./ca.html" class="btn ghost" style="justify-content:flex-start;padding:14px;">
+            <span style="font-size:18px;margin-right:10px;">💰</span>
+            <span>
+              <span style="display:block;font-weight:500;">CA & Analytics</span>
+              <span class="muted" style="font-size:11.5px;">Multi-période, comparaisons N-1</span>
+            </span>
+          </a>
+          <a href="./frequentation.html" class="btn ghost" style="justify-content:flex-start;padding:14px;">
+            <span style="font-size:18px;margin-right:10px;">👥</span>
+            <span>
+              <span style="display:block;font-weight:500;">Fréquentation</span>
+              <span class="muted" style="font-size:11.5px;">Couverts, fill rate, no-show</span>
+            </span>
+          </a>
+          <a href="./b2b.html" class="btn ghost" style="justify-content:flex-start;padding:14px;">
+            <span style="font-size:18px;margin-right:10px;">🤝</span>
+            <span>
+              <span style="display:block;font-weight:500;">B2B / Entreprises</span>
+              <span class="muted" style="font-size:11.5px;">Pipeline commercial</span>
+            </span>
+          </a>
+          <a href="./crm.html" class="btn ghost" style="justify-content:flex-start;padding:14px;">
+            <span style="font-size:18px;margin-right:10px;">🧭</span>
+            <span>
+              <span style="display:block;font-weight:500;">CRM & fidélité</span>
+              <span class="muted" style="font-size:11.5px;">Hey Pongo, segmentation</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Alertes preview -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <h2 class="serif" style="font-size:20px;color:var(--pp-navy);">Alertes prioritaires</h2>
+          <div class="sub">Détection automatique</div>
+        </div>
+        <a class="btn ghost" href="./alerts.html" style="padding:6px 12px;font-size:12px;">Voir tout →</a>
+      </div>
+
+      <div class="alerts">
+        <div class="alert ok">
+          <div class="icon">✓</div>
+          <div class="body">
+            <div class="title">Module en cours d'activation</div>
+            <div class="desc">Les alertes seront branchées sur n8n en H3 — voir la roadmap pour le détail</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  (function () {
+    /* === Mise à jour du timestamp === */
+    function updateTimestamp() {
+      const now = new Date();
+      const opts = { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' };
+      document.getElementById('lastUpdate').textContent = now.toLocaleDateString('fr-FR', opts);
+    }
+    updateTimestamp();
+
+    /* === Service en cours / Hors service === */
+    function updateServicePill() {
+      const now = new Date();
+      const h = now.getHours();
+      const pill = document.getElementById('servicePill');
+      // Service midi 12h-15h, soir 19h-23h (à ajuster)
+      const inService = (h >= 12 && h < 15) || (h >= 19 && h < 23);
+      pill.innerHTML = inService
+        ? '<span class="dot" style="background:var(--green);box-shadow:0 0 10px var(--green);"></span>Service en cours'
+        : '<span class="dot" style="background:var(--ink-4);box-shadow:none;"></span>Hors service';
+    }
+    updateServicePill();
+
+    /* === KPIs (mockés pour démo, à brancher sur n8n /pp/dashboard) === */
+    const MOCK = {
+      ca: 14245, ca_n1: 13165, ca_delta: 8.2,
+      covers: 287, covers_n1: 273, covers_delta: 5.1,
+      tm: 42.80, tm_n1: 41.55, tm_delta: 3.0,
+      hist_7d: [12500, 11800, 13200, 12900, 14100, 16800, 14245]
+    };
+
+    function fmtEur(v) { return v.toLocaleString('fr-FR', { maximumFractionDigits:0 }); }
+    function fmtTm(v)  { return v.toLocaleString('fr-FR', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+    function setDelta(id, value) {
+      const el = document.getElementById(id);
+      el.classList.remove('up','down','flat');
+      if (value > 0.5)  { el.classList.add('up');   el.textContent = `+${value.toFixed(1)}%`; }
+      else if (value < -0.5) { el.classList.add('down'); el.textContent = `${value.toFixed(1)}%`; }
+      else { el.classList.add('flat'); el.textContent = `${value.toFixed(1)}%`; }
+    }
+
+    document.getElementById('kpi_ca_day').innerHTML = `${fmtEur(MOCK.ca)}<span class="currency">€</span>`;
+    document.getElementById('kpi_covers_day').textContent = MOCK.covers;
+    document.getElementById('kpi_tm_day').innerHTML = `${fmtTm(MOCK.tm)}<span class="currency">€</span>`;
+    setDelta('kpi_ca_delta',     MOCK.ca_delta);
+    setDelta('kpi_covers_delta', MOCK.covers_delta);
+    setDelta('kpi_tm_delta',     MOCK.tm_delta);
+    document.getElementById('kpi_covers_note').textContent = `Capacité 320 — fill rate ${Math.round(MOCK.covers/320*100)}%`;
+
+    /* === Chart CA 7 jours === */
+    if (window.Chart) {
+      const ctx = document.getElementById('caChart').getContext('2d');
+      const labels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'CA jour',
+            data: MOCK.hist_7d,
+            borderColor: '#F69614',
+            backgroundColor: (ctx) => {
+              const c = ctx.chart.ctx; const g = c.createLinearGradient(0, 0, 0, 280);
+              g.addColorStop(0, 'rgba(246,150,20,0.25)'); g.addColorStop(1, 'rgba(246,150,20,0)'); return g;
+            },
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 4,
+            pointBackgroundColor: '#F69614',
+            pointBorderColor: '#FFFCF3',
+            pointBorderWidth: 2,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#FFFCF3', titleColor: '#121525', bodyColor: '#2D3554',
+              borderColor: 'rgba(18,21,37,0.10)', borderWidth: 1, padding: 10,
+              callbacks: { label: (ctx) => fmtEur(ctx.parsed.y) + '€' }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#6B7494', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(18,21,37,0.05)' }, ticks: { color: '#9098B4', font: { size: 11 }, callback: v => (v/1000).toFixed(0) + 'k' } }
+          }
+        }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
