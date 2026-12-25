@@ -157,7 +157,7 @@ $('withOne').onchange = e => send({ t: 'withOne', on: e.target.checked });
 $('btnStart').onclick = () => send({ t: 'start' });
 
 /* ---------- table ---------- */
-// Le joueur suivant est à droite, comme à une vraie table de tarot.
+// Places vues d'en haut : moi en bas, puis les autres de droite à gauche.
 const POS = {
   3: [[50, 90], [84, 15], [16, 15]],
   4: [[50, 90], [84, 48], [50, 10], [16, 48]],
@@ -176,7 +176,8 @@ const TRICK_LOW = {
   4: [[50, 76], [57.5, 50], [50, 24], [42.5, 50]],
 };
 const low = () => innerHeight <= 480;
-const rel = i => (i - st.me + st.size) % st.size;
+// On joue dans le sens des aiguilles d'une montre : le joueur suivant est à ma gauche.
+const rel = i => (st.me - i + st.size) % st.size;
 const nameOf = i => (i === st.me ? 'toi' : st.seats[i].name);
 const Name = i => (i === st.me ? 'Toi' : st.seats[i].name);
 
