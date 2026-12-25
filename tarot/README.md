@@ -40,6 +40,6 @@ Le port est lu dans la variable `PORT`. Il faut une seule instance : les parties
 - `game.js` : règles
 - `bot.js` : robots, qui ne voient que ce qu'un joueur verrait
 - `server.js` : tables, connexions, pages
-- `public/` : interface
+- `public/` : interface, et les dessins des cartes dans `public/cards/` (0 à 21 et joker)
 
 Le serveur arbitre chaque coup et n'envoie à chacun que ses propres cartes.

@@ -35,17 +35,11 @@ function cardName(c) {
 const toId = c => (c === 'X' ? 'X' : 'T' + c);
 // `value` : la valeur choisie, affichée sur le joker une fois posé.
 function card(c, { tag = 'div', cls = '', value = null, ...attrs } = {}) {
-  let kind, mid, idx;
-  if (c === 'X') { kind = 'trump excuse bout'; mid = [value === null ? icon('star') : String(value)]; idx = () => [icon('star')]; }
-  else if (c[0] === 'T') { kind = 'trump' + (['T1', 'T21'].includes(c) ? ' bout' : ''); mid = [c.slice(1)]; idx = () => [c.slice(1)]; }
-  else {
-    const f = FACE[rank(c)];
-    kind = ('HD'.includes(c[0]) ? 'red' : '') + (f ? ' face' : '');
-    mid = f ? [h('span', { class: 'fig' }, f)] : [icon(c[0])];
-    idx = () => [f || c.slice(1), icon(c[0])];
-  }
-  return h(tag, { class: `card ${kind} ${cls}`, 'aria-label': cardName(c), title: cardName(c), ...(tag === 'div' ? { role: 'img' } : { type: 'button' }), ...attrs },
-    h('span', { class: 'idx' }, idx()), h('span', { class: 'mid' }, mid), h('span', { class: 'idx b' }, idx()));
+  // Le joker posé à 0 montre la carte 0 du jeu ; sinon c'est la carte Joker.
+  const title = c === 'X' ? (value === null ? 'Joker' : String(value)) : c.slice(1);
+  const img = c === 'X' ? (value === 0 ? '0' : 'joker') : c.slice(1);
+  return h(tag, { class: `card ${title === 'Joker' ? 'joker' : ''} ${cls}`, 'aria-label': cardName(c), title: cardName(c), ...(tag === 'div' ? { role: 'img' } : { type: 'button' }), ...attrs },
+    h('span', { class: 'num' }, title), h('img', { src: `cards/${img}.webp`, alt: '', draggable: 'false' }));
 }
 function toast(msg) {
   $('toast').textContent = msg;
@@ -347,6 +341,7 @@ function render() {
 addEventListener('resize', render);
 
 $('fan').append(...['T1', 'T9', 'X', 'T14', 'T21'].map((c, i) => card(c, { style: `transform:rotate(${(i - 2) * 11}deg)` })));
+for (const n of ['joker', ...Array(22).keys()]) new Image().src = `cards/${n}.webp`; // évite l'apparition tardive des dessins
 $('name').value = store.get('name') || '';
 {
   const code = invited(), token = code && store.get('seat:' + code);

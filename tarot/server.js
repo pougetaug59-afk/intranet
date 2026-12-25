@@ -22,12 +22,14 @@ const FILES = {
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
 };
 
+for (const n of ['joker', ...Array(22).keys()]) FILES[`/cards/${n}.webp`] = [`cards/${n}.webp`, 'image/webp'];
+
 const server = http.createServer((req, res) => {
   const f = Object.hasOwn(FILES, req.url.split('?')[0]) && FILES[req.url.split('?')[0]];
   if (!f || (req.method !== 'GET' && req.method !== 'HEAD')) { res.writeHead(404).end('Introuvable'); return; }
   fs.readFile(path.join(__dirname, 'public', f[0]), (err, data) => {
     if (err) { res.writeHead(500).end(); return; }
-    res.writeHead(200, { 'Content-Type': f[1], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, { 'Content-Type': f[1], 'Cache-Control': f[1] === 'image/webp' ? 'max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(data);
   });
 });
