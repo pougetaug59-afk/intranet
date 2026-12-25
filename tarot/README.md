@@ -29,7 +29,7 @@ Le port est lu dans la variable `PORT`. Il faut une seule instance : les parties
 - Chacun reçoit une couleur qui sert de points : 14 cartes, du roi à l'as.
 - On joue avec les 21 atouts et le joker (l'Excuse). L'atout le plus fort remporte le pli, et le gagnant entame le suivant. On joue la carte qu'on veut.
 - Tours à 5, 4, 3, 2 puis 1 carte, et on recommence à 5. Le tour à 1 carte est une option du salon.
-- On mélange une seule fois, au début de la partie. Ensuite les plis passent sous le paquet dans l'ordre où ils ont été joués, et on distribue par le dessus, une carte à la fois, en commençant après le donneur.
+- On mélange une seule fois, au début de la partie. Chacun garde ses plis ; à la fin du tour, les tas passent sous le paquet, en commençant par celui du joueur après le donneur. Puis on distribue par le dessus, une carte à la fois, en commençant après le donneur.
 - Chacun annonce son nombre de plis ; le donneur parle en dernier. Le total des annonces ne peut pas être égal au nombre de cartes en main.
 - On perd un point par pli d'écart avec son annonce, en plus ou en moins.
 - Tour à 1 carte : on voit la carte des autres mais pas la sienne, et on annonce si on a la plus forte.

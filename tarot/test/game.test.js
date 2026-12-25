@@ -71,7 +71,7 @@ test('la vue ne contient pas les cartes des autres', () => {
   for (const c of [17, 18, 19, 20]) assert.ok(!v.includes(c), String(c));
 });
 
-test('pas de mélange entre les tours : les plis passent sous le paquet', () => {
+test('pas de mélange entre les tours : chacun garde ses plis, puis les tas passent sous le paquet', () => {
   const r = new Round(3, 2, 2, deckWith(['X', 21, 1, 5, 3, 2]));
   assert.throws(() => r.nextDeck());
   bids(r, [1, 1, 1]);
@@ -84,7 +84,7 @@ test('pas de mélange entre les tours : les plis passent sous le paquet', () => 
   r.act(0, { type: 'play', card: 5 });
   r.collect();
   const rest = fullDeck().filter(c => !['X', 21, 1, 5, 3, 2].includes(c));
-  assert.deepEqual(r.nextDeck(), [...rest, 'X', 21, 1, 3, 2, 5]);
+  assert.deepEqual(r.nextDeck(), [...rest, 3, 2, 5, 'X', 21, 1], 'le tas du siège 0 (2e pli) avant celui du siège 1 (1er pli)');
   const next = new Round(3, 0, 1, r.nextDeck());
   assert.deepEqual([next.hands[1], next.hands[2], next.hands[0]], rest.slice(0, 3).map(c => [c]));
 });
