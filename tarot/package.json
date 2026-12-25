@@ -2,7 +2,7 @@
   "name": "tarot-entre-copains",
   "version": "1.0.0",
   "private": true,
-  "description": "Tarot français en ligne, de 3 à 5 joueurs",
+  "description": "Tarot à annonces en ligne, 3 ou 4 joueurs",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

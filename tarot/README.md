@@ -1,6 +1,6 @@
 # Tarot entre copains
 
-Tarot français en ligne, à 3, 4 ou 5. Une personne crée une table, envoie le lien, et chacun joue depuis son navigateur (ordinateur ou téléphone), sans compte.
+Tarot à annonces, avec les atouts seuls, en ligne à 3 ou 4. Une personne crée une table, envoie le lien, et chacun joue depuis son navigateur (ordinateur ou téléphone), sans compte.
 
 ## Essayer sur son ordinateur
 
@@ -24,17 +24,20 @@ Le jeu a besoin d'un serveur Node qui tourne : un hébergement de pages statique
 
 Le port est lu dans la variable `PORT`. Il faut une seule instance : les parties sont gardées en mémoire. Elles sont donc perdues si le serveur redémarre ou s'endort.
 
-## Règles appliquées
+## Règles
 
-- Enchères en un tour : petite (×1), garde (×2), garde sans (×4), garde contre (×6). Si tout le monde passe, ou en cas de petit sec, on redistribue.
-- À 5, le preneur appelle un roi (une dame s'il a les quatre rois). Le partenaire reste secret jusqu'à ce que la carte tombe. La première levée ne peut pas être entamée dans la couleur appelée, sauf avec la carte appelée.
-- Écart sans roi ni bout ; atouts seulement si on ne peut pas faire autrement, et ils sont montrés.
-- Poignées, petit au bout, chelem annoncé ou non, Excuse perdue à la dernière levée (sauf chelem).
-- Marque : (25 + écart ± petit au bout) × contrat, plus poignées et chelem.
+- Chacun reçoit une couleur qui sert de points : 14 cartes, du roi à l'as.
+- On joue avec les 21 atouts et le joker (l'Excuse). L'atout le plus fort remporte le pli, et le gagnant entame le suivant. On joue la carte qu'on veut.
+- Tours à 5, 4, 3, 2 puis 1 carte, et on recommence à 5. Le tour à 1 carte est une option du salon.
+- Chacun annonce son nombre de plis ; le donneur parle en dernier. Le total des annonces ne peut pas être égal au nombre de cartes en main.
+- On perd un point par pli d'écart avec son annonce, en plus ou en moins.
+- Tour à 1 carte : on voit la carte des autres mais pas la sienne, et on annonce si on a la plus forte.
+- Le joker vaut 0 ou 22, au choix de son propriétaire au moment de le poser.
+- La partie s'arrête dès qu'un joueur a perdu son dernier point, après l'as.
 
 ## Fichiers
 
-- `game.js` : règles et marque
+- `game.js` : règles
 - `bot.js` : robots, qui ne voient que ce qu'un joueur verrait
 - `server.js` : tables, connexions, pages
 - `public/` : interface

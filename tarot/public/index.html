@@ -20,7 +20,7 @@
 <main id="home" hidden>
   <div class="fan" id="fan" aria-hidden="true"></div>
   <h1>Tarot entre copains</h1>
-  <p class="lead" id="homeLead">Crée une table, envoie le lien, jouez.</p>
+  <p class="lead" id="homeLead">Annonce tes plis, garde tes points.</p>
   <form id="homeForm">
     <label>Ton prénom <input id="name" maxlength="14" autocomplete="given-name" required></label>
     <button class="primary" id="btnCreate">Créer une table</button>
@@ -36,6 +36,7 @@
   <p class="lead">Envoie ce lien à tes copains :</p>
   <div class="share"><input id="link" readonly aria-label="Lien de la table"><button class="primary" id="btnCopy">Copier</button></div>
   <fieldset id="sizes"><legend>Nombre de joueurs</legend></fieldset>
+  <label id="oneLabel"><input type="checkbox" id="withOne"> Jouer aussi le tour à une carte</label>
   <ol id="lobbySeats"></ol>
   <button class="primary" id="btnStart"></button>
   <p class="hint" id="lobbyHint"></p>
@@ -46,8 +47,8 @@
   <header>
     <div id="contract"></div>
     <nav>
-      <button id="btnLast">Dernière levée</button>
-      <button id="btnScores">Scores</button>
+      <button id="btnLast">Dernier pli</button>
+      <button id="btnScores">Points</button>
       <button id="btnChat">Chat<i id="unread" hidden></i></button>
     </nav>
   </header>
@@ -58,7 +59,7 @@
 
 <dialog id="scores"><div id="scoresBody"></div>
   <footer><button class="link" data-leave>Quitter la table</button><button class="primary" data-close autofocus>Fermer</button></footer></dialog>
-<dialog id="last"><h2>Dernière levée</h2><div id="lastBody"></div><footer><button class="primary" data-close>Fermer</button></footer></dialog>
+<dialog id="last"><h2>Dernier pli</h2><div id="lastBody"></div><footer><button class="primary" data-close>Fermer</button></footer></dialog>
 <aside id="chat" hidden>
   <div class="chatHead"><h2>Chat</h2><button id="chatClose">Fermer</button></div>
   <div id="chatLog"></div>

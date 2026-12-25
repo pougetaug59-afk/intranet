@@ -37,14 +37,16 @@ test('salon, robots, retardataire, déconnexion, retour et départ', async t => 
   await b.wait(m => m.t === 'joined');
   b.send({ t: 'start' });
   assert.match((await b.wait(m => m.t === 'error')).msg, /hôte/);
+  a.send({ t: 'withOne', on: false });
+  await a.wait(state(m => m.withOne === false));
   a.send({ t: 'start' });
-  const s = await a.wait(state(m => m.deal));
+  const s = await a.wait(state(m => m.round));
   assert.equal(s.seats.filter(x => x.bot).length, 2);
   assert.ok(!JSON.stringify(s).includes(token), 'aucun jeton ne circule');
 
   const c = client(); await c.open;
   c.send({ t: 'join', room, name: 'Cléo' });
-  const cs = await c.wait(state(m => m.deal));
+  const cs = await c.wait(state(m => m.round));
   assert.equal(cs.seats.filter(x => x.bot).length, 1);
 
   a.ws.close();

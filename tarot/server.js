@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomUUID } = require('node:crypto');
 const { WebSocketServer } = require('ws');
-const { Deal, RuleError } = require('./game');
+const { Round, RuleError, SUITS, LIVES, roundSize } = require('./game');
 const { decide } = require('./bot');
 
 const PORT = process.env.PORT || 3000;
 const SPEED = Number(process.env.SPEED || 1); // < 1 accélère les pauses (tests)
-const BOT_MS = 900 * SPEED, TRICK_MS = 2000 * SPEED, VOID_MS = 4500 * SPEED;
+const BOT_MS = 900 * SPEED, TRICK_MS = 2000 * SPEED, ROUND_MS = 15000 * SPEED;
 const IDLE_MS = 3 * 3600e3;
 const MAX_ROOMS = 500;
 const BOT_NAMES = ['Gaston', 'Lucette', 'Marcel', 'Ginette', 'Raymond'];
@@ -40,12 +40,15 @@ class Room {
   constructor(code, size) {
     this.code = code;
     this.size = size;
-    this.seats = [];      // { token, name, bot, auto, ws, ready, total }
-    this.deal = null;
+    this.seats = [];      // { token, name, bot, auto, ws, ready, lives }
+    this.round = null;
     this.dealer = 0;
+    this.withOne = true;  // jouer aussi le tour à une carte
+    this.over = false;
     this.history = [];
     this.chat = [];
     this.timer = null;
+    this.timerKey = null;
     this.touched = Date.now();
   }
 
@@ -56,15 +59,15 @@ class Room {
     if (i === -1) {
       need(name, 'Choisis un prénom.');
       need(!this.seats.some(s => s.name.toLowerCase() === name.toLowerCase()), 'Ce prénom est déjà pris à cette table.');
-      const fresh = { token: randomUUID(), name, bot: false, auto: false, ws: null, ready: false, total: 0 };
-      if (!this.deal) {
+      const fresh = { token: randomUUID(), name, bot: false, auto: false, ws: null, ready: false, lives: LIVES };
+      if (!this.round) {
         need(this.seats.length < this.size, 'La table est complète.');
         i = this.seats.push(fresh) - 1;
       } else {
         // Partie en cours : on prend la place (et les points) d'un robot.
         i = this.seats.findIndex(s => s.bot);
         need(i !== -1, 'La table est complète.');
-        fresh.total = this.seats[i].total;
+        fresh.lives = this.seats[i].lives;
         this.seats[i] = fresh;
       }
       this.say(null, `${name} s'installe à la table.`);
@@ -88,15 +91,15 @@ class Room {
   leave(ws) {
     const seat = ws.seat, i = this.seats.indexOf(seat);
     ws.room = null;
-    if (!this.deal) this.seats.splice(i, 1);
-    else this.seats[i] = this.makeBot(seat.total);
+    if (!this.round) this.seats.splice(i, 1);
+    else this.seats[i] = this.makeBot(seat.lives);
     this.say(null, `${seat.name} quitte la table.`);
     this.update();
   }
 
-  makeBot(total = 0) {
+  makeBot(lives = LIVES) {
     const name = BOT_NAMES.find(n => !this.seats.some(s => s.name === n));
-    return { token: null, name, bot: true, auto: false, ws: null, ready: false, total };
+    return { token: null, name, bot: true, auto: false, ws: null, ready: false, lives };
   }
 
   say(seat, text) {
@@ -109,27 +112,36 @@ class Room {
     this.touched = Date.now();
     switch (m.t) {
       case 'act':
-        need(this.deal, "La partie n'a pas commencé.");
-        this.deal.act(i, m.a);
+        need(this.round, "La partie n'a pas commencé.");
+        this.round.act(i, m.a);
         break;
       case 'size':
-        need(!this.deal && i === this.host(), "Seul l'hôte peut changer ça.");
-        need([3, 4, 5].includes(m.size) && m.size >= this.seats.length, 'Il y a déjà trop de monde à table.');
+        need(!this.round && i === this.host(), "Seul l'hôte peut changer ça.");
+        need([3, 4].includes(m.size) && m.size >= this.seats.length, 'Il y a déjà trop de monde à table.');
         this.size = m.size;
         break;
+      case 'withOne':
+        need(!this.round && i === this.host(), "Seul l'hôte peut changer ça.");
+        this.withOne = m.on === true;
+        break;
       case 'start':
-        need(!this.deal && i === this.host(), "Seul l'hôte peut lancer la partie.");
+        need(!this.round && i === this.host(), "Seul l'hôte peut lancer la partie.");
         while (this.seats.length < this.size) this.seats.push(this.makeBot());
         this.dealer = randomInt(this.size);
-        this.deal = new Deal(this.size, this.dealer);
+        this.seats.forEach(s => { s.lives = LIVES; });
+        this.newRound();
         break;
       case 'ready':
-        need(this.deal?.phase === 'done', "La donne n'est pas finie.");
+        need(this.round?.phase === 'done' && !this.over, "Le tour n'est pas fini.");
         seat.ready = true;
+        break;
+      case 'lobby':
+        need(this.over && i === this.host(), "Seul l'hôte peut relancer une partie.");
+        this.backToLobby();
         break;
       case 'auto': {
         const s = this.seats[m.seat];
-        need(this.deal && s && !s.bot && !s.ws, 'Ce joueur est présent.');
+        need(this.round && s && !s.bot && !s.ws, 'Ce joueur est présent.');
         s.auto = true;
         this.say(null, `Un robot joue pour ${s.name} en attendant son retour.`);
         break;
@@ -145,47 +157,65 @@ class Room {
     this.update();
   }
 
-  nextDeal() {
-    this.dealer = (this.dealer + 1) % this.size;
+  newRound() {
     this.seats.forEach(s => { s.ready = false; });
-    this.deal = new Deal(this.size, this.dealer);
+    this.round = new Round(this.size, this.dealer, roundSize(this.history.length, this.withOne));
+  }
+
+  nextRound() {
+    this.dealer = (this.dealer + 1) % this.size;
+    this.newRound();
+  }
+
+  // Retour au salon après une partie : les robots et les absents libèrent leur place.
+  backToLobby() {
+    this.round = null;
+    this.over = false;
+    this.history = [];
+    this.seats = this.seats.filter(s => !s.bot && s.ws);
   }
 
   // Fait avancer ce qui dépend du serveur, puis envoie à chacun sa propre vue.
   update() {
-    const d = this.deal;
-    if (d?.phase === 'done') {
-      if (!d.recorded) {
-        d.recorded = true;
-        d.result.scores.forEach((x, i) => { this.seats[i].total += x; });
-        this.history.push({ taker: d.taker, contract: d.contract, made: d.result.made, scores: d.result.scores });
+    const r = this.round;
+    if (r?.phase === 'done') {
+      if (!r.recorded) {
+        r.recorded = true;
+        r.lost.forEach((x, i) => { this.seats[i].lives = Math.max(0, this.seats[i].lives - x); });
+        this.history.push({ size: r.size, bids: r.bids, won: r.won, lost: r.lost });
+        this.over = this.seats.some(s => s.lives === 0);
       }
       const here = this.seats.filter(s => s.ws);
-      if (here.length && here.every(s => s.ready)) this.nextDeal();
+      if (!this.over && here.length && here.every(s => s.ready)) this.nextRound();
     }
     this.schedule();
     this.broadcast();
   }
 
   schedule() {
-    clearTimeout(this.timer);
-    const d = this.deal;
+    const r = this.round;
     // Personne n'est connecté : la partie se met en pause.
-    if (!d || !this.seats.some(s => s.ws)) return;
-    const later = (ms, fn) => { this.timer = setTimeout(() => { fn(); this.update(); }, ms); };
-    if (d.phase === 'trickEnd') later(TRICK_MS, () => d.collect());
-    else if (d.phase === 'void') later(VOID_MS, () => this.nextDeal());
-    else if (d.turn !== null) {
-      const s = this.seats[d.turn];
-      if (s.bot || s.auto) later(BOT_MS, () => d.act(d.turn, decide(d, d.turn)));
-    }
+    const active = r && this.seats.some(s => s.ws);
+    const key = active ? [this.history.length, r.phase, r.turn, r.trickNo, r.trick.length].join() : null;
+    if (key && key === this.timerKey) return; // un message de chat ne relance pas l'attente
+    clearTimeout(this.timer);
+    this.timerKey = null;
+    if (!active) return;
+    const later = (ms, fn) => {
+      this.timerKey = key;
+      this.timer = setTimeout(() => { this.timerKey = null; fn(); this.update(); }, ms);
+    };
+    const robot = () => this.seats[r.turn].bot || this.seats[r.turn].auto;
+    if (r.phase === 'trickEnd') later(r.blind ? TRICK_MS * 2 : TRICK_MS, () => r.collect());
+    else if (r.phase === 'done') { if (!this.over) later(ROUND_MS, () => this.nextRound()); }
+    else if (robot()) later(BOT_MS, () => { if (robot()) r.act(r.turn, decide(r, r.turn)); });
   }
 
   broadcast() {
     const host = this.host();
-    const seats = this.seats.map(s => ({ name: s.name, bot: s.bot, auto: s.auto, online: s.bot || !!s.ws, ready: s.ready, total: s.total }));
+    const seats = this.seats.map((s, i) => ({ name: s.name, bot: s.bot, auto: s.auto, online: s.bot || !!s.ws, ready: s.ready, lives: s.lives, suit: SUITS[i] }));
     this.seats.forEach((s, me) => {
-      if (s.ws) send(s.ws, { t: 'state', room: this.code, size: this.size, me, host, seats, history: this.history, chat: this.chat, deal: this.deal && this.deal.view(me) });
+      if (s.ws) send(s.ws, { t: 'state', room: this.code, size: this.size, withOne: this.withOne, over: this.over, me, host, seats, history: this.history, chat: this.chat, round: this.round && this.round.view(me) });
     });
   }
 }
@@ -208,7 +238,7 @@ function onMessage(ws, m) {
     const name = cleanText(m.name, 14);
     if (m.t === 'create') {
       need(name, 'Choisis un prénom.');
-      newRoom([3, 4, 5].includes(m.size) ? m.size : 4).join(ws, name);
+      newRoom(m.size === 3 ? 3 : 4).join(ws, name);
       return;
     }
     const room = rooms.get(String(m.room).toUpperCase());
