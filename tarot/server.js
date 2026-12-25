@@ -161,7 +161,8 @@ class Room {
 
   newRound() {
     this.seats.forEach(s => { s.ready = false; });
-    this.round = new Round(this.size, this.dealer, roundSize(this.history.length, this.withOne));
+    // Mélange au premier tour seulement ; ensuite le paquet garde son ordre.
+    this.round = new Round(this.size, this.dealer, roundSize(this.history.length, this.withOne), this.round?.nextDeck());
   }
 
   nextRound() {

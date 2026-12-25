@@ -31,8 +31,12 @@ class Round {
     this.dealer = dealer;
     this.size = size;
     this.blind = size === 1; // on voit la carte des autres, pas la sienne
-    this.hands = Array.from({ length: n }, (_, i) =>
-      deck.slice(i * size, (i + 1) * size).sort((a, b) => (a === 'X' ? 1 : b === 'X' ? -1 : a - b)));
+    // On distribue une par une par le dessus du paquet, en commençant après le donneur.
+    this.hands = Array.from({ length: n }, () => []);
+    for (let i = 0; i < n * size; i++) this.hands[(dealer + 1 + i) % n].push(deck[i]);
+    this.hands.forEach(h => h.sort((a, b) => (a === 'X' ? 1 : b === 'X' ? -1 : a - b)));
+    this.rest = deck.slice(n * size); // non distribuées
+    this.played = [];                 // plis ramassés, dans l'ordre
     this.phase = 'bid'; // bid → play ⇄ trickEnd → done ; 'value' : joker retourné au tour à une carte
     this.turn = (dealer + 1) % n;
     this.bids = Array(n).fill(null);
@@ -96,6 +100,7 @@ class Round {
     must(this.phase === 'trickEnd', 'Le pli est en cours.');
     const winner = winningPlay(this.trick).seat;
     this.won[winner]++;
+    this.played.push(...this.trick.map(p => p.card));
     this.lastTrick = { plays: this.trick, winner };
     this.trick = [];
     if (this.trickNo === this.size) {
@@ -107,6 +112,12 @@ class Round {
       this.phase = 'play';
       this.turn = winner;
     }
+  }
+
+  // Paquet du tour suivant : on ne mélange pas, les plis passent sous les cartes restantes.
+  nextDeck() {
+    must(this.phase === 'done', "Le tour n'est pas fini.");
+    return [...this.rest, ...this.played];
   }
 
   // Ce que `seat` a le droit de voir, et rien d'autre.
